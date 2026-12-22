@@ -1,27 +1,35 @@
 # Pelagic
 
-[Open Pelagic](https://yonidavidson.github.io/pelagic/) to hear dolphin and whale sounds and try a turn of your own. **Experimental sounds. No verified translation.** Listen quietly on headphones, away from wildlife. Never broadcast to animals.
+[Open Pelagic](https://yonidavidson.github.io/pelagic/) to explore three artificial whistle cues from a bottlenose dolphin study. **No verified translation.** Use headphones quietly, away from wildlife. Never broadcast to animals.
 
-## Try an exchange
+## Choose words and listen
 
-1. Choose a species and play an example.
-2. Make a variation or record your own sound. Select **Play both** to compare.
-3. Continue with the second sound or **Save exchange** in this browser’s notebook. Export a copy before clearing browser data.
+1. Select **Bottlenose dolphin → Words**. Choose English or עברית.
+2. Tap the words in order or type up to eight, separated by spaces. Tap a selected word to remove it.
+3. Press **Play whistle** or **Play sequence**. Multiple cues form an **untested listening sequence**. No sentence meaning has been demonstrated.
 
-## Share a dolphin note
+| English | עברית | Human listening approximation |
+| --- | --- | --- |
+| Rope | חבל | One rising sweep |
+| Bottle | בקבוק | Three rising sweeps |
+| Ball | כדור | One sinusoidal pitch cycle |
 
-Add `?text=` to prefill a plain-text note. This example opens with **Hello from the sea 🐬**.
+Unknown words block the entire playback. The English and Hebrew labels select the same cues. They are human labels, with no evidence of a natural dolphin vocabulary.
 
-<https://yonidavidson.github.io/pelagic/?text=Hello%20from%20the%20sea%20%F0%9F%90%AC>
+## Share a sequence
 
-Anyone with the link can read the note. It may appear in browser history and server logs. The note is **not a verified translation** and does not determine the sound. Opening the link does not autoplay audio.
+`?text=` prefills plain text without autoplay. Try [rope ball](https://yonidavidson.github.io/pelagic/?text=rope%20ball) or [חבל כדור](https://yonidavidson.github.io/pelagic/?text=%D7%97%D7%91%D7%9C%20%D7%9B%D7%93%D7%95%D7%A8).
 
-In dolphin mode, open **Share a dolphin note** and choose **Copy link for X / Twitter**. This copies a URL without posting. Audio and notebook observations stay out of the link.
+**Copy link for X / Twitter** copies the URL without posting. Recipients can read the text. It may appear in history and server logs. Audio and notebook observations stay out of the link.
 
-## What you hear on the public site
+## What the evidence supports
 
-- **Bottlenose dolphin** — Synthetic whistles follow measured pitch at quarter speed. The model tries a new ending. Holding pitch steady performed better in testing.
-- **Sperm whale** — Synthetic clicks use measured rhythms. The model samples a rhythm and pause from recorded timing patterns.
-- **Humpback whale** — Glacier Bay recordings from the US National Park Service. Hand-set pitch changes preserve clip duration. No humpback model was trained.
+[Branstetter et al. (2016)](https://doi.org/10.1371/journal.pone.0147512) trained one dolphin, SAY, to select a target after one sound. Fixed positions leave open whether she learned objects or locations. Pelagic synthesizes **unvalidated approximations** from [Fig. 2A–C](https://doi.org/10.1371/journal.pone.0147512.g002) and the human listening method ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). No original stimulus audio is included. These previews have never been validated with a dolphin.
 
-Rust runs the sound models locally through WebAssembly. See [methods and limitations](https://yonidavidson.github.io/pelagic/#research) and [audio credits and reuse terms](https://yonidavidson.github.io/pelagic/#credits). Keep the credits with any audio you share.
+[Phoenix followed instructions](https://doi.org/10.1016/0010-0277(84)90003-9) in another trained system. Explore two word orders under **Can these words form a sentence?** That demonstration is text only. Phoenix’s rules do not apply to SAY’s cues.
+
+## Other listening tools
+
+**Examples** keeps the separate dolphin pitch experiment, sperm whale rhythm sampler and Glacier Bay humpback recordings with hand-set pitch variations. Compare, record and save exchanges in the local notebook. Export to keep a copy. [Evidence](https://yonidavidson.github.io/pelagic/#research) · [Audio credits](https://yonidavidson.github.io/pelagic/#credits).
+
+The static site uses Rust/WebAssembly locally. If Wasm is unavailable, the three cue previews still work in JavaScript.
