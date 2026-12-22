@@ -399,7 +399,7 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 <p>The Rust model compares your rhythm and optional previous turn with a bank of 479 pairs. It draws a measured next rhythm and pause together. The choice is simulated. Nothing establishes that the second caller heard or answered the first.</p>
 <p>We held out 571 pairs in five REC prefix groups (first five characters). The combined CRPS (equal weight per prefix) was 0.427 versus 0.587 without the input rhythm and 0.717 for copying. Lower is better. The pause alone was worse than the unconditional estimate (0.807 vs 0.747 seconds). The meaning of the first five REC characters is unverified. Individuals could recur across splits.</p>
 <p><b>Bottlenose dolphin · Experimental ending.</b> From 148 Riccione clips, 117 yielded usable pitch tracks. The model copies the first half of a pitch trace and samples an ending. In 34 held-out tracks the mean forecast missed by 2.50 semitones RMS. Holding the middle pitch did better at 2.10. We have no paired dolphin response labels.</p>
-<p><b>Humpback whale · Hand-set variation.</b> A pitch shift and a slight bend reshape one tone. The humpback examples are Glacier Bay recordings. They never enter the sperm-whale model.</p>
+<p><b>Humpback whale · Hand-set variation.</b> We follow low-frequency peaks and their strength across the whole clip. The synthesizer preserves the timeline and leaves weak sections quiet. A hand-set shift and bend vary the pitch. A tracked peak may be background sound. The humpback examples are Glacier Bay recordings. They never enter the sperm-whale model.</p>
 <p>Use the copy control to hear the same contour or click intervals with new synthetic sounds. All preview pauses outside the sperm-whale sampler are set to 0.6 seconds. Timing, pitch and timbre are listening aids. No verified translation.</p>
 <a href="https://github.com/pratyushasharma/sw-combinatoriality/blob/7228c8eed2cc27ddd23b74c51aeccec9d762389e/data/sperm-whale-dialogues.csv">Dialogue table</a> · <a href="https://zenodo.org/records/10817697">Release &amp; license</a> · <a href="https://doi.org/10.17882/109081">Dolphin archive</a></details>
 <details open><summary>When dolphins meet or address one another</summary>
@@ -534,14 +534,13 @@ function tuneClip(clip,speed,n){
 
 // Find the strongest narrow spectral peak in overlapping Hann-windowed frames.
 // Each point represents a sound in the human listening version, never a caller ID.
-function estimateTones(samples){
- const N=1024,hop=480,frames=[],re=new Float64Array(N),im=new Float64Array(N),hann=new Float64Array(N),rev=new Int32Array(N);
- let maxAmp=0;
+function spectrumAt(samples,N){
+ const bits=Math.log2(N),re=new Float64Array(N),im=new Float64Array(N),hann=new Float64Array(N),rev=new Int32Array(N);
  for(let i=0;i<N;i++){
   hann[i]=.5-.5*Math.cos(2*Math.PI*i/(N-1));
-  let j=i;for(let bit=0;bit<10;bit++){rev[i]=rev[i]*2+(j&1);j>>=1}
+  let j=i;for(let bit=0;bit<bits;bit++){rev[i]=rev[i]*2+(j&1);j>>=1}
  }
- for(let mid=0;mid<samples.length;mid+=hop){
+ return mid=>{
   for(let i=0;i<N;i++){re[rev[i]]=(samples[mid+i-N/2]||0)*hann[i];im[i]=0}
   for(let l=2;l<=N;l*=2){
    let c=Math.cos(-2*Math.PI/l),s=Math.sin(-2*Math.PI/l);
@@ -554,6 +553,15 @@ function estimateTones(samples){
     }
    }
   }
+  // Views are reused. The caller may overwrite the bins until the next call.
+  return {re,im};
+ };
+}
+function estimateTones(samples){
+ const N=1024,hop=480,frames=[],spectrum=spectrumAt(samples,N);
+ let maxAmp=0;
+ for(let mid=0;mid<samples.length;mid+=hop){
+  const {re,im}=spectrum(mid);
   let peak=0,power=0,index=0;
   for(let j=2;j<260;j++){
    re[j]=re[j]*re[j]+im[j]*im[j];
@@ -594,8 +602,11 @@ function engineFor(bytes,model){
  // Dedicated scratch regions beyond the module's heap. No calls allocate.
  const p=wasm.memory.buffer.byteLength/8, m=p+128, bank=m+156+12*(d.basis.length+d.weights.length),out=bank+s.bank.length*15;
  const maxFrames=24000*8;
- wasm.memory.grow(Math.ceil((out+maxFrames-p)/8192));
- const a=new Float64Array(wasm.memory.buffer);
+ // Reserve a separate control track after the normal output buffer. A long
+ // whup may grow the output region, but never overlaps the model or controls.
+ const track=out+maxFrames,trackLimit=1501,extended=track+2*trackLimit;
+ wasm.memory.grow(Math.ceil((extended-p)/8192));
+ let a=new Float64Array(wasm.memory.buffer);
  a.set([...d.mu,...d.L.flat(),...d.basis.flat(),...d.weights.flat()],m);
  function encode(dt,i){
   if(!dt?.length){a.fill(0,i,i+7);return}
@@ -604,8 +615,8 @@ function engineFor(bytes,model){
   if(!wasm.encode(p+80,i))throw Error('Try a single rhythm lasting 0.15–2.5 s, with gaps of 0.018–0.8 s.');
  }
  s.bank.forEach((r,i)=>{a.set(r.features,bank+15*i)});
- function render(n){
-  const y=Float32Array.from(a.subarray(out,out+n));
+ function render(n,start=out){
+  const y=Float32Array.from(a.subarray(start,start+n));
   if(!y.every(v=>Number.isFinite(v)&&Math.abs(v)<=1))throw Error('Unstable audio. Try another signal.');
   return y;
  }
@@ -627,6 +638,22 @@ function engineFor(bytes,model){
    hz.forEach((v,i)=>{a[p+2*i]=v;a[p+2*i+1]=Math.pow(Math.sin(Math.PI*i/24),.46)});
    wasm.tone(p,25,out,len,low?1:0);return render(len);
   },
+  whup(hz,amps,n){
+   if(!Number.isInteger(n)||n<SR*.12||n>30*SR||hz.length<2||hz.length>trackLimit||hz.length!==amps.length)
+    throw Error('Choose a clear low call between 0.12 and 30 seconds.');
+   for(let j=0;j<hz.length;j++){
+    const f=hz[j],amp=amps[j];
+    if(!(f>=30&&f<=600&&amp>=0&&amp<=1))throw Error('Invalid low-frequency contour.');
+    a[track+2*j]=f;a[track+2*j+1]=amp;
+   }
+   const dest=n<=maxFrames?out:extended;
+   if(dest+n>a.length){
+    wasm.memory.grow(Math.ceil((dest+n-a.length)/8192));
+    a=new Float64Array(wasm.memory.buffer);
+   }
+   wasm.tone(track,hz.length,dest,n,1);
+   return render(n,dest);
+  },
   clicks(dt){
    encode(dt,p);
    const onsets=[0];for(const t of dt)onsets.push(onsets.at(-1)+t);
@@ -640,7 +667,7 @@ function randomStream(seed){
  let x=seed>>>0;
  return ()=>{x=(1664525*x+1013904223)>>>0;return (x+.5)/4294967296};
 }
-function pitchSegment(data,low){
+function pitchSegment(data){
  if(seconds(data)>30)throw Error('Reduce repeats or use one isolated sound.');
  const t=estimateTones(data);
  let runs=[],run=[];
@@ -650,7 +677,7 @@ function pitchSegment(data,low){
   run.push({i,hz:f.hz});
  });
  runs.push(run);run=runs.sort((a,b)=>b.length-a.length)[0];
- if(run.length<(low?4:8))throw Error('No sustained pitch found. Try a clear whistle or a short hum, or choose another recording.');
+ if(run.length<8)throw Error('No sustained pitch found. Try a clear whistle or a short hum, or choose another recording.');
  const start=run[0].i,end=run.at(-1).i,mid=run.reduce((a,b)=>Math.abs(b.i-(start+end)/2)<Math.abs(a.i-(start+end)/2)?b:a).i;
  if(end-start>399||run.length<.5*(end-start+1))throw Error('Choose one clear tone shorter than 8 seconds.');
  const hz=Array.from({length:25},(_,i)=>{
@@ -660,6 +687,79 @@ function pitchSegment(data,low){
   const l=run[j-1],r=run[j];return l.hz+(r.hz-l.hz)*(pos-l.i)/(r.i-l.i);
  });
  return {hz,len:(end-start+1)*t.hop,start:start*.02};
+}
+// Whups have low, often changing peaks. Analyze the whole listening timeline
+// on the same uniform grid the Rust oscillator interpolates. Never stretch a
+// short voiced fragment across an entire clip or bridge silent intervals.
+function whupTrack(data){
+ if(!(data instanceof Float32Array)||data.length<.12*SR||data.length>30*SR)
+  throw Error('Choose a clear low call between 0.12 and 30 seconds. Reduce repeats if needed.');
+ let peak=0;
+ for(const v of data){
+  if(!Number.isFinite(v)||Math.abs(v)>1)throw Error('Invalid audio samples. Try another recording.');
+  peak=Math.max(peak,Math.abs(v));
+ }
+ if(peak<.003)throw Error('Too quiet to vary. Choose a clearer recording.');
+ const N=2048,steps=Math.ceil(data.length/480),spectrum=spectrumAt(data,N),frames=[];
+ let loudest=0;
+ for(let j=0;j<=steps;j++){
+  const {re,im}=spectrum(Math.round(data.length*j/steps));
+  let band=0,total=0,k=4;
+  for(let b=1;b<=N/2;b++){
+   re[b]=re[b]*re[b]+im[b]*im[b];total+=re[b];
+   if(b>=4&&b<=40){band+=re[b];if(re[b]>re[k])k=b}
+  }
+  const power=re[k-1]+re[k]+re[k+1];
+  const delta=power?1.5*(re[k+1]-re[k-1])/power:0;
+  const hz=(k+delta)*SR/N;
+  // Hann power correction for a one-sided spectrum, excluding DC.
+  const rms=Math.sqrt(band*16/3)/N;
+  const valid=hz>=40&&hz<=480&&band>.2*total&&power>.18*band&&rms>=.002;
+  frames.push({hz,level:valid?rms:0});
+  if(valid)loudest=Math.max(loudest,rms);
+ }
+ // Reduce persistent low-level background without mistaking a sustained
+ // hum for the noise floor. Reject isolated bumps away from strong sections.
+ const levels=frames.map(f=>f.level).sort((a,b)=>a-b);
+ const floor=Math.max(loudest*.075,Math.min(loudest*.15,1.1*levels[Math.floor(steps*.2)]));
+ const active=frames.map(f=>f.level>floor);
+ for(let start=0;start<=steps;){
+  if(!active[start]){start++;continue}
+  let end=start,top=0;
+  while(active[end]){top=Math.max(top,frames[end].level);end++}
+  if(top<.17*loudest||end-start<3)active.fill(false,start,end);
+  start=end;
+ }
+ let longest=0,run=0;
+ for(const ok of active){
+  run=ok?run+1:0;longest=Math.max(longest,run);
+ }
+ if(longest<6)throw Error('No sustained low tone found. Try a clear whup or a short low hum.');
+ const amps=[],hz=[];
+ let voiced=0;
+ for(let j=0;j<=steps;j++){
+  // Smooth only within each voiced island. Muted frames have zero gain.
+  const use=active[j],f=frames[j];
+  const before=active[j-1]?frames[j-1]:f,after=active[j+1]?frames[j+1]:f;
+  hz.push(use?(before.hz+2*f.hz+after.hz)/4:active[j-1]?before.hz:active[j+1]?after.hz:100);
+  amps.push(use?Math.pow(f.level/loudest,.78):0);
+  if(use)voiced+=((j===0||j===steps) ? .5 : 1);
+ }
+ return {hz,amps,voicedSeconds:voiced*seconds(data)/steps};
+}
+function whupReply(engine,clip,out,copy,next){
+ const t=whupTrack(clip.data);
+ // Mix the seed before choosing a shift so consecutive variations sound distinct.
+ next();next();
+ const shift=copy?0:(next()<.5?-1:1)*(1.2+next()*1.2);
+ const hz=t.hz.map((v,i)=>v*2**((shift+(copy?0:1.2*(i/(t.hz.length-1))**3))/12));
+ const data=engine.whup(hz,t.amps,clip.data.length);
+ const audible=arr=>arr.map((v,i)=>t.amps[i]>0?v:null);
+ const name=copy?'Whup pitch copy':'Whup variation';
+ const method=copy?'Estimated low pitches with the original timing.':'Hand-set pitch shift and upward bend. No trained humpback model.';
+ const detail=method+' Full clip length '+seconds(data).toFixed(2)+' s, with about '+t.voicedSeconds.toFixed(2)+' s of tracked low tones. Unclear sections stay quiet.';
+ return {...out,name,detail,data,plot:[audible(t.hz),audible(hz)],trackedSeconds:t.voicedSeconds,
+  credit:clip.credit+' • '+name+' • Full-length synthetic low-frequency contour. '+method};
 }
 function impulses(data){
  if(seconds(data)>8)throw Error('Choose an isolated burst shorter than 8 seconds.');
@@ -678,7 +778,7 @@ function impulses(data){
 }
 function reply(engine,clip,seed,copy=false){
  const next=randomStream(seed),sp=clip.sp;
- const out={sp,seed,generated:true,modelVersion:'Pelagic 2.0',source:'Synthetic · '+(copy?'Copy control':'Experimental'),gap:.6};
+ const out={sp,seed,generated:true,modelVersion:'Pelagic 2.1',source:'Synthetic · '+(copy?'Copy control':'Experimental'),gap:.6};
  if(sp==='s'){
   const dt=clip.intervals||impulses(clip.data);
   const prev=clip.previous||[];
@@ -694,22 +794,19 @@ function reply(engine,clip,seed,copy=false){
    plot:[dt,y],support:copy?null:{effective,distance,line:row.line+1},
    credit:copy?clip.credit+' • synthetic rhythm copy':whaleCredit+' Source line '+(row.line+1)};
  }
- const low=sp==='w',t=pitchSegment(clip.data,low),hz=t.hz.slice();
+ if(sp==='w')return whupReply(engine,clip,out,copy,next);
+ const t=pitchSegment(clip.data),hz=t.hz.slice();
  let detail='The oscillator follows the clearest part of your signal.',name='Contour copy';
- if(!copy&&!low){
+ if(!copy){
   const x=hz.slice(0,12).map(v=>12*Math.log2(v/hz[12]));
   const z=x.map(()=>Math.sqrt(-2*Math.log(next()))*Math.cos(Math.PI*2*next()));
   const {draw}=engine.finish(x,z);
   for(let i=0;i<12;i++)hz[13+i]=Math.min(5500,Math.max(65,hz[12]*2**(draw[i]/12)));
   name='New whistle ending';
   detail='The opening follows your pitch. The second half is sampled from a model of whistle contours. A steady pitch predicted held-out endings better.';
- }else if(!copy){
-  const factor=.87+next()*.26;
-  for(let i=0;i<hz.length;i++)hz[i]=Math.max(65,Math.min(5500,hz[i]*factor*(1+.12*(i/24)**3)));
-  name='Whup variation';detail='A hand-set pitch shift and gentle upward bend reshape your tone. No humpback response model was trained.';
  }
- return {...out,data:engine.tone(hz,t.len,low),name,plot:[t.hz,hz],detail:detail+' Segment starts at '+t.start.toFixed(2)+' s.',
-  credit:clip.credit+' • '+name+(low||copy?'':' • '+whistleCredit)};
+ return {...out,data:engine.tone(hz,t.len),name,plot:[t.hz,hz],detail:detail+' Segment starts at '+t.start.toFixed(2)+' s.',
+  credit:clip.credit+' • '+name+(copy?'':' • '+whistleCredit)};
 }
 
 let engine=null,seed=309,taps=[];
@@ -768,7 +865,7 @@ function gapOf(b){
  return b?.support ? Math.max(0,b.gap-(A?.intervals?.length ? .085/(A.adjusted?Number($('rate').value)/100:1) : 0)):.6;
 }
 function generate(copy=false){
- if(!A||!engine)return;
+ if(!A||!engine||raw?.id==='quiet')return;
  const make=()=>{
   try{
    const item=reply(engine,A,++seed,copy);
@@ -786,7 +883,8 @@ function plotB(){
  const c=$('overlay'),g=c.getContext('2d'),w=c.width=1050,h=c.height=190;
  const s=B.sp==='s';
  const lines=s?B.plot.map(v=>v.reduce((a,x)=>a.concat(a.at(-1)+x),[0])):B.plot;
- const mx=Math.max(...lines.flat()),mn=Math.min(...lines.flat());
+ const values=lines.flat().filter(Number.isFinite);
+ const mx=Math.max(...values),mn=Math.min(...values);
  const l=Math.log2(mn||1),r=Math.max(.08,Math.log2(mx)-l);
  const legend=s?'Click times · '+mx.toFixed(2)+' s':Math.round(mn)+'–'+Math.round(mx)+' Hz';
  c.setAttribute('aria-label',s?'Clicks in the first and second turn, aligned to first click. '+legend:'Pitch shapes on a shared relative time axis. '+legend);
@@ -797,9 +895,10 @@ function plotB(){
   g.strokeStyle=j?'#ffce92':'#87efd9';g.lineWidth=s?7:j?4:8;g.lineCap='round';g.lineJoin='round';
   g.beginPath();
   line.forEach((v,i)=>{
+   if(v==null)return;
    const x=18+(w-36)*(s?v/mx:i/(line.length-1));
    if(s){g.moveTo(x,20+j*90);g.lineTo(x,77+j*90)}
-   else g[i?'lineTo':'moveTo'](x,h-22-(h-44)*(Math.log2(v)-l)/r)
+   else g[i&&line[i-1]!=null?'lineTo':'moveTo'](x,h-22-(h-44)*(Math.log2(v)-l)/r)
   });g.stroke();
  }
 }
@@ -939,8 +1038,8 @@ function refreshSignal(){
  $('tap').disabled=!engine;
  show('trace',species!=='s');show('again',!!B?.generated);
  if(raw?.id==='quiet'){$('generate').disabled=true;$('copyControl').disabled=true}
- const action={d:['Make a new ending','Copy pitch','The first half follows your whistle. The experimental model samples the rest.'],s:['Generate next coda','Copy rhythm','Rust samples click intervals and a pause from sperm-whale exchanges. Pulses are synthetic.'],w:['Vary the whup','Copy pitch','Hand-set pitch variation only. No humpback model was trained.']}[species];
- text('generate',action[0]);text('copyControl',action[1]);text('approach',A?.id==='quiet'?'Listen for three seconds, then record what you heard.':action[2]);
+ const action={d:['Make a new ending','Copy pitch','The first half follows your whistle. The experimental model samples the rest.'],s:['Generate next coda','Copy rhythm','Rust samples click intervals and a pause from sperm-whale exchanges. Pulses are synthetic.'],w:['Vary the whup','Copy pitch','Keeps the full clip timing and varies the low tones. No humpback model was trained.']}[species];
+ text('generate',action[0]);text('copyControl',action[1]);text('approach',raw?.id==='quiet'?'Quiet comparison. Listen, then record what you heard.':action[2]);
  
  show('clear',!!$('words').value);
  if(B)renderB();if(!A)return;
@@ -1023,7 +1122,7 @@ function renderB(){
  const a=seconds(B.data),b=A?seconds(A.data):0;
  let line=B.detail.replace(/\.+$/,'')+'. ';
  if(B.paired){const onset=rmsOnset(B.data);line+='Recording started after playback. '+(onset===null?'No clear onset detected.':'First sustained energy about '+onset.toFixed(2)+' s into this clip. Background sound can trigger it.')}
- if(A)line+=(Math.abs(a-b)<.005?' Both clips have the same listening duration.':' The second clip is '+Math.abs(a-b).toFixed(2)+' s '+(a>b?'longer':'shorter')+' at listening speed.')+(B.support?' Sampled last-to-first click gap '+B.gap.toFixed(2)+' s. The preview retains the first clip’s tail.':' Preview pause 0.6 s.');
+ if(A)line+=(B.trackedSeconds!=null?'':Math.abs(a-b)<.005?' Both clips have the same listening duration.':' The second clip is '+Math.abs(a-b).toFixed(2)+' s '+(a>b?'longer':'shorter')+' at listening speed.')+(B.support?' Sampled last-to-first click gap '+B.gap.toFixed(2)+' s. The preview retains the first clip’s tail.':' Preview pause 0.6 s.');
  text('comparison',line);
 }
 function setB(clip){
@@ -1077,7 +1176,7 @@ async function readClip(file,side,isMic,paired=false){
   let mono=new Float32Array(len);for(let i=0;i<audioBuffer.numberOfChannels;i++){const c=audioBuffer.getChannelData(i);for(let j=0;j<len;j++)mono[j]+=c[j]/audioBuffer.numberOfChannels}
   mono=respeed(mono,audioBuffer.sampleRate/SR);
   if(mono.length<SR*.05)throw Error('Too short');
-  let peak=0;for(const a of mono)peak=Math.max(peak,Math.abs(a));
+  let peak=0;for(const a of mono){if(!Number.isFinite(a))throw Error('Invalid samples');peak=Math.max(peak,Math.abs(a))}
   if(peak<.003)notice('This recording is very quiet. Check the input and listen back.');
   const origin=isMic?'Microphone':'Local file',name=isMic?'Your recording':file.name;
   const c={sp:species,name,source:origin,data:mono,paired,detail:origin+' · Mono listening copy at 24 kHz. Caller and context unverified',credit:'User-provided audio • '+origin+' • '+name+' • Mono at 24 kHz'};
