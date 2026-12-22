@@ -199,12 +199,12 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 }
 @media(max-width:370px){.notebook{font-size:.81rem;padding-inline:10px}.brand svg{width:28px}header{gap:4px}}
 /* Exchange workspace */
-.intro p strong{font-weight:500;color:var(--mint)}
+.intro p strong{display:block;font-weight:500;color:var(--mint)}
 #ask{display:block;margin:0 0 10px;font-size:1.03rem;color:#e1f2f7}
 #wordHelp,#approach{margin-top:9px}
 #shareBox{margin-top:14px;font-size:.94rem;color:var(--gold)}
 #shareUrl{border-radius:12px;border:1px solid var(--line);padding:10px 14px;width:100%;color:var(--mint);background:#021627;margin-bottom:7px;font-size:1rem}
-#choices{margin-top:18px}#choices button[aria-pressed=true]{background:#134549;color:var(--mint);border-color:var(--mint)}
+#choices{margin-top:0}#choices button[aria-pressed=true]{background:#134549;color:var(--mint);border-color:var(--mint)}
 #signalBox{margin-top:18px}
 #tapPad{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
 #tap{touch-action:manipulation;user-select:none}
@@ -224,11 +224,47 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 #description,#answerTitle,#body,#copyState{overflow-wrap:anywhere}
 #answerBox .between{align-items:baseline}
 .species{flex-wrap:wrap;max-width:620px}
+.fold,.fold[open]{padding:0;margin-top:16px}
+.fold summary{padding:14px 38px 14px 0;line-height:1.35;font-size:1rem;color:#d5e6ef}
+.fold summary:after{top:7px;right:5px}
+summary:hover,.fold[open] summary{color:var(--mint)}
+.fold p{margin:0 0 12px;overflow-wrap:anywhere}
+#description{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+#creditLink{white-space:nowrap}
+#signalName,#answerTitle{min-width:0}
+#label{margin:0}
+#why{margin:4px 0}
+#write:first-child,.notes .fold{margin:0;border-top:0}
+#write:first-child{margin-bottom:18px;border-bottom:1px solid var(--line)}
+#write:first-child summary,.notes summary{padding-top:6px}
+#write:first-child summary:after,.notes summary:after{top:0}
+.notes{margin-top:20px;padding-block:18px 24px}
+.notes .fields{margin:4px 0 20px}
+.notes .row{margin-top:8px}
+.studyCopy{min-width:0}
+.studyCopy a{margin-top:0}
+.studyCopy p{font-size:.96rem}
+.studyCopy #timing{font-size:.89rem}
+#second .copy{margin-bottom:18px}
+#composer .pad{padding-bottom:12px}
+.chapter{padding-block:clamp(46px,5.5vw,84px)}
+.references{margin-top:26px}
+@media(max-width:980px){.safe{max-width:230px;line-height:1.35}}
 @media(min-width:721px) and (max-width:1050px){
  .species{max-width:385px}.species button{padding-inline:14px}.sample{max-width:215px}
 }
 @media(max-width:720px){
  .species{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .safe{max-width:none}
+ .fold summary{font-size:.95rem}
+ .notes .row .meta{flex-basis:100%}
+ h1 br{display:initial}
+ #signalName{font-size:1rem}
+ #creditLink{padding:5px 0}
+ #description{gap:1px 12px}
+ .generateRow{margin-top:12px}
+ #answerBox .between:not(.key){flex-wrap:wrap;gap:4px 12px}
+ .notes{padding-block:14px 18px}
  .species button{min-width:0;padding-inline:6px;font-size:.89rem}
  .species button:first-child{grid-column:1/-1}
  .species button svg{display:block;width:24px}
@@ -282,8 +318,8 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 <div class="wrap lead">
 <div class="intro">
 <div class="kicker">Marine communication lab</div>
-<h1>What would<br> <em>you say?</em></h1>
-<p>Listen to a call, shape the next turn, then answer it yourself. <strong>Experimental sounds. No verified translation.</strong></p>
+<h1>Listen.<br> <em>Take a turn.</em></h1>
+<p>Pick a sound, make a variation, then play both. <strong>Experimental sounds. No verified translation.</strong></p>
 <div role="group" aria-label="Choose a species" class="species">
 <button aria-pressed="true" data-species="d"><svg><use href="#dolphin"/></svg>Bottlenose dolphin</button>
 <button aria-pressed="false" data-species="s"><svg><use href="#wave"/></svg>Sperm whale</button>
@@ -305,24 +341,14 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 <button aria-pressed="false" data-mode="record"><svg><use href="#mic"/></svg>Record</button>
 <button aria-pressed="false" data-mode="file"><svg><use href="#upload"/></svg>Import</button>
 </div>
-<span class="safe"><svg><use href="#listen"/></svg>Use headphones away from wildlife</span>
+<span class="safe"><svg><use href="#listen"/></svg>Use headphones at low volume, away from wildlife.</span>
 </div>
 <div class="pad">
-<div id="write">
-<label for="words" id="ask">What would you like to express to a dolphin?</label>
-<div id="phrase">
-<input type="text" id="words" placeholder="Write a message…" dir="auto" maxlength="360" autocomplete="off">
-<button type="button" id="clear" aria-label="Clear message"><svg><use href="#x"/></svg></button>
-<button class="outline" id="share">Copy link for X / Twitter</button>
-</div>
-<p class="meta" id="wordHelp">Your words are a note. They don’t determine the sound. Links include your text, never your audio. No verified translation.</p>
-<div id="shareBox" hidden><input id="shareUrl" aria-label="Shareable link" readonly><p id="copyState" role="status"></p></div>
-</div>
 <div id="choices" class="chips" role="group" aria-label="First signal"></div>
 <div id="tapPad" hidden><button class="outline" id="tap">Tap a rhythm</button><span id="tapStatus" role="status">3–10 taps within 2.5 seconds</span><button class="plain" id="restart">Reset</button></div>
 <div id="capture" hidden>
 <div class="row"><button class="primary" id="startA"></button><span id="captureText"></span></div>
-<p class="meta">Use a short, isolated call or whistle. Audio stays on this device. Up to 30 seconds per clip.</p>
+<p class="meta">Up to 30 seconds. Audio stays on this device.</p>
 </div>
 <div id="signalBox">
 <div class="between"><span class="eyebrow">01 &nbsp; First turn</span><button class="plain" id="adjust" aria-expanded="false" aria-controls="tune"><svg><use href="#gear"/></svg>Adjust</button></div>
@@ -333,19 +359,32 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 <button class="plain" id="resetTune">Reset</button>
 <small>Speed also changes pitch. Settings are relative to the listening version.</small>
 </div>
-<div id="description" aria-live="polite"><span id="signalName"></span> <span id="label"></span><p id="why"></p></div>
+<div id="description" aria-live="polite"><span id="signalName"></span> <a href="#credits" id="creditLink" class="textlink">Audio credits</a></div>
 <div class="generateRow row">
 <button id="generate" class="primary">Make a new ending</button><button id="copyControl" class="outline">Copy pitch</button>
 <span class="meta" id="engineState" role="status">Starting Rust / Wasm…</span></div>
-<p class="meta" id="approach"></p>
-<div class="row sublinks"><button class="textlink" id="explain">How this works</button><button class="textlink" id="archiveA">Choose sound</button><button id="trace" class="textlink">Trace pitch</button><button id="saveWav" class="textlink">Save WAV</button></div>
+<p class="meta" id="approach" role="status"></p>
+<details class="fold" id="soundTools"><summary>Sound details &amp; tools</summary>
+<span id="label"></span><p class="meta" id="why"></p>
+<div class="row sublinks"><button class="textlink" id="explain">How it works</button><button class="textlink" id="archiveA">Browse sounds</button><button id="trace" class="textlink">Trace pitch</button><button id="saveWav" class="textlink">Save WAV</button></div>
+</details>
 </div>
+<details class="fold" id="write"><summary>Share a dolphin note</summary>
+<label for="words" id="ask">Your note</label>
+<div id="phrase">
+<input type="text" id="words" aria-describedby="wordHelp" placeholder="Write a note…" dir="auto" maxlength="360" autocomplete="off">
+<button type="button" id="clear" aria-label="Clear note"><svg><use href="#x"/></svg></button>
+<button class="outline" id="share">Copy link for X / Twitter</button>
+</div>
+<p class="meta" id="wordHelp">Anyone with the link can read your note. It doesn’t change the sound. No verified translation.</p>
+<div id="shareBox" hidden><input id="shareUrl" aria-label="Shareable link" readonly><p id="copyState" role="status"></p></div>
+</details>
 </div>
 </section>
 <section class="chapter" id="second">
-<div class="kicker">02 &nbsp; The next turn</div>
-<h2 id="hearNext">Take a <em>turn.</em></h2>
-<p class="copy" id="replyHelp">Record your own answer or add a comparison. A later sound could be unrelated.</p>
+<div class="kicker" id="secondStep">02 &nbsp; Exchange</div>
+<h2 id="hearNext"><span id="yourTurn">Your <em>turn.</em></span><span id="compareTitle" hidden>Compare <em>sounds.</em></span></h2>
+<p class="copy" id="replyHelp" aria-live="polite"></p>
 <div id="answerBox" hidden>
 <div class="between"><strong id="answerTitle"></strong><button class="plain" id="remove">Remove</button></div>
 <div id="withAudio">
@@ -353,8 +392,8 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 <div id="chart" hidden>
 <canvas id="overlay" role="img" aria-label="Comparison between input and synthetic output"></canvas>
 <div class="between key"><span>First signal</span><span id="scale"></span><span>Synthetic turn</span></div></div>
-<p class="meta" id="comparison"></p>
 <div class="row"><button class="primary" id="both"><i class="triangle"></i>Play both</button><button id="again" class="outline">Another variation</button><button class="textlink" id="continue">Continue with this sound</button><button id="saveB" class="textlink">Save WAV</button></div>
+<details class="fold" id="comparisonInfo"><summary>Timing &amp; method</summary><p class="meta" id="comparison"></p></details>
 </div>
 </div>
 <div class="row options">
@@ -364,45 +403,49 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 <button id="silence" class="plain">No sound heard</button>
 </div>
 <div class="notes">
-<div class="between"><h3>Exchange notes</h3><span class="meta">Saved only on this device</span></div>
+<details class="fold" id="observations"><summary>Add observations</summary>
 <div class="fields">
 <label>Context<input id="context" placeholder="Where, when, who was present?" maxlength="400" dir="auto"></label>
 <label>Hypothesis<input id="guess" placeholder="What do you expect to hear?" maxlength="400" dir="auto"></label>
 <label>Observation<textarea id="seen" placeholder="What happened, including any silence?" maxlength="1200" rows="2" dir="auto"></textarea></label>
 <label>Other possible explanations<textarea id="other" placeholder="Background noise, chance, another caller…" maxlength="1200" rows="2" dir="auto"></textarea></label>
 </div>
-<div class="row"><button id="save" class="primary"><svg><use href="#book"/></svg>Save exchange</button><button id="viewNotes" class="plain">Open notebook</button></div>
+</details>
+<div class="row"><button id="save" class="primary"><svg><use href="#book"/></svg>Save exchange</button><button id="viewNotes" class="plain">Open notebook</button><span class="meta">Saved on this device only</span></div>
 </div>
 </section>
 <section class="chapter" id="studies">
 <div class="kicker">Field studies</div>
 <h2>Listen for <em>the gap.</em></h2>
-<p class="copy">Hear two calls in their original order or follow four sperm-whale codas. Try taking the second turn yourself.</p>
 <div class="row studyTabs" role="group" aria-label="Study">
 <button data-study="d" aria-pressed="true">Dolphin whistles</button><button data-study="w" aria-pressed="false">Humpback whups</button><button data-study="s" aria-pressed="false">Sperm whale codas</button></div>
 <div class="study">
-<div class="studyCopy"><div id="studyMeta" class="eyebrow"></div><h3 id="studyTitle"></h3><p id="studyText"></p><a id="citation" target="_blank" rel="noopener noreferrer"></a></div>
+<div class="studyCopy">
+<div id="studyMeta" class="eyebrow"></div><h3 id="studyTitle"></h3>
+<a id="citation" target="_blank" rel="noopener noreferrer"></a>
+<details class="fold" id="studyContext"><summary>What to listen for</summary>
+<p id="studyText"></p><p id="timing" class="meta"></p></details>
+</div>
 <div class="listenLab">
 <div id="tracks"></div>
-<p id="timing" class="meta"></p>
-<div class="row"><button id="duet" class="primary"><i class="triangle"></i>Play sequence</button><button id="myturn" class="plain">Take a turn</button></div>
+<div class="row"><button id="duet" class="primary"><i class="triangle"></i>Play sequence</button><button id="myturn" class="plain">Use first sound</button></div>
 </div>
 </div>
 </section>
 <section class="chapter" id="research">
 <div class="kicker">Evidence &amp; sources</div>
 <h2>What can a call <em>tell us?</em></h2>
-<p class="copy">A caller’s identity, a learned cue or the timing of a turn can be tested. No study here gives us a dictionary for talking to a wild animal.</p>
+<p class="copy">We can measure pitch and timing. A second call alone can’t tell us whether an animal answered.</p>
 <div class="references">
-<details open id="modelCard"><summary>How Pelagic makes the next turn</summary>
+<details id="modelCard"><summary>How we make and test the sounds</summary>
 <p><b>Sperm whale · Learned timing.</b> Sharma et al. published 3,840 codas from the Dominica Sperm Whale Project. We kept 1,050 neighboring, non-overlapping pairs with a different Whale code within the same REC. Those codes are local annotations. They cannot establish global identity. Each sound uses artificial clicks.</p>
 <p>The Rust model compares your rhythm and optional previous turn with a bank of 479 pairs. It draws a measured next rhythm and pause together. The choice is simulated. Nothing establishes that the second caller heard or answered the first.</p>
-<p>We held out 571 pairs in five REC prefix groups (first five characters). The combined CRPS (equal weight per prefix) was 0.427 versus 0.587 without the input rhythm and 0.717 for copying. Lower is better. The pause alone was worse than the unconditional estimate (0.807 vs 0.747 seconds). The meaning of the first five REC characters is unverified. Individuals could recur across splits.</p>
+<p>We split the table by the first five REC characters and held out 571 pairs in five groups. The combined CRPS (equal weight per prefix) was 0.427 versus 0.587 without the input rhythm and 0.717 for copying. Lower is better. The pause alone was worse than the unconditional estimate (0.807 vs 0.747 seconds). The meaning of the first five REC characters is unverified. Individuals could recur across splits.</p>
 <p><b>Bottlenose dolphin · Experimental ending.</b> From 148 Riccione clips, 117 yielded usable pitch tracks. The model copies the first half of a pitch trace and samples an ending. In 34 held-out tracks the mean forecast missed by 2.50 semitones RMS. Holding the middle pitch did better at 2.10. We have no paired dolphin response labels.</p>
 <p><b>Humpback whale · Hand-set variation.</b> We follow low-frequency peaks and their strength across the whole clip. The synthesizer preserves the timeline and leaves weak sections quiet. A hand-set shift and bend vary the pitch. A tracked peak may be background sound. The humpback examples are Glacier Bay recordings. They never enter the sperm-whale model.</p>
-<p>Use the copy control to hear the same contour or click intervals with new synthetic sounds. All preview pauses outside the sperm-whale sampler are set to 0.6 seconds. Timing, pitch and timbre are listening aids. No verified translation.</p>
+<p>Copy pitch and Copy rhythm recreate the measured pitch or spacing with synthetic sounds. All preview pauses outside the sperm-whale sampler are set to 0.6 seconds. Timing, pitch and timbre are listening aids. No verified translation.</p>
 <a href="https://github.com/pratyushasharma/sw-combinatoriality/blob/7228c8eed2cc27ddd23b74c51aeccec9d762389e/data/sperm-whale-dialogues.csv">Dialogue table</a> · <a href="https://zenodo.org/records/10817697">Release &amp; license</a> · <a href="https://doi.org/10.17882/109081">Dolphin archive</a></details>
-<details open><summary>When dolphins meet or address one another</summary>
+<details><summary>How dolphins use signature whistles</summary>
 <p>Groups exchanged signature whistles before joining at sea. In a separate experiment, playback of a copy of an individual’s own signature whistle was followed by a matching whistle in 8 of 12 trials. The researchers could not always identify the responder. A signature depends on the individual. A random contour cannot address a particular dolphin.</p>
 <p>Dolphins can also overlap whistles. The “Play, then record” option misses overlap and device delays can affect the start of a recording. Use these clips for listening, without inferring precise response latency.</p>
 <a href="https://doi.org/10.1016/j.anbehav.2026.123680">Terada et al., 2026</a> · <a href="https://doi.org/10.1098/rspb.2011.2537">Quick &amp; Janik, 2012</a> · <a href="https://doi.org/10.1073/pnas.1304459110">King &amp; Janik, 2013</a></details>
@@ -414,24 +457,25 @@ nav.open{display:flex;top:65px;left:auto;right:0;transform:none;flex-direction:c
 <p>In southeast Alaska, researchers adjusted the timing of a recorded contact call during a 20-minute encounter with a humpback named Twain. The timing varied across the encounter. One case, analyzed after the event, cannot establish the meaning of a whup or predict how another animal will respond.</p>
 <p>Dryad lists the study data under CC0. The download required sign-in. No files from that archive are included. The humpbacks you hear here were recorded separately by the US National Park Service.</p>
 <a href="https://doi.org/10.7717/peerj.16349">McCowan et al., 2023</a> · <a href="https://doi.org/10.5061/dryad.ht76hdrn0">Dryad data</a></details>
-<details><summary>Whistle labels, click rhythms and their limits</summary>
+<details><summary>What the datasets measure</summary>
 <p>OpenWhistle follows five bottlenose dolphins in Eilat over five years. The 8,354 labeled whistles distinguish acoustic types. Its detection and classification benchmarks don’t test what a dolphin understands. Its classification data are CC BY 4.0 and are not bundled here.</p>
 <p>Treussard et al. (2026) provide time–frequency contours from the English Channel under CC BY 4.0. Species were assigned using sightings near detections. The collection has no verified reply labels and was not used here.</p>
 <p>In sperm whales, researchers described combinations of rhythms and tempo in groups of clicks called codas. The field study above renders published timing with synthetic clicks. The sound and any meaning you imagine are separate from those measurements.</p>
 <a href="https://sumbre-lab.github.io/openwhistle/">OpenWhistle</a> · <a href="https://github.com/sumbre-lab/OpenWhistle/blob/main/LICENSE-DATA">Data license</a> · <a href="https://doi.org/10.5281/zenodo.19437817">English Channel</a> · <a href="https://doi.org/10.1038/s41467-024-47221-8">Sharma et al., 2024</a></details>
-<details id="credits"><summary>Audio credits, transformations and reuse</summary>
-<p><b>Bottlenose dolphin.</b> Francesco Di Nardo, Rocco de Marco &amp; David Scaradozzi (2025), <a href="https://doi.org/10.17882/109081">Bottlenose Dolphin Vocalizations in Controlled Environments</a>, SEANOE, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Recorded at Oltremare, Riccione, Italy. Excerpts via the <a href="https://github.com/DoggoOP/DolphinPhonemes/tree/main/data/Whistle_Signals">DolphinPhonemes mirror</a>, identified by recording and offset, without a byte comparison to the original archive. Files 20211121_064831_192 at 296.93 and 298.99 s, and 20211120_102109_192 at 221.38 s. High-pass filtered at 1.7 kHz, resampled to 48 kHz, normalized, faded and played at ¼ speed by default. The source study excluded 05:00–07:00 from behavioral analyses because of disturbances. This edition plays synthetic pitch traces instead of dolphin recordings. The early pair is excluded from training. The separate pitch model uses measurements from 148 other WAVs in <a href="https://github.com/DoggoOP/DolphinPhonemes/tree/073149aa9ef8aabbc2d1346e5ef7c5c22b9f64bd/data/Whistle_Signals">mirror revision 073149a</a>. Attribution follows the CC BY 4.0 source dataset. The mirror has no separate license we could verify. No mirror code or training audio is included. <a href="https://doi.org/10.1371/journal.pone.0336419">Recording methods</a>.</p>
+<details id="credits"><summary>Audio credits, edits &amp; reuse</summary>
+<p><b>Bottlenose dolphin.</b> Francesco Di Nardo, Rocco de Marco &amp; David Scaradozzi (2025), <a href="https://doi.org/10.17882/109081">Bottlenose Dolphin Vocalizations in Controlled Environments</a>, SEANOE, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Recorded at Oltremare, Riccione, Italy. Excerpts via the <a href="https://github.com/DoggoOP/DolphinPhonemes/tree/main/data/Whistle_Signals">DolphinPhonemes mirror</a>, identified by recording and offset, without a byte comparison to the original archive. Files 20211121_064831_192 at 296.93 and 298.99 s, and 20211120_102109_192 at 221.38 s. High-pass filtered at 1.7 kHz, resampled to 48 kHz, normalized, faded and played at ¼ speed by default. The source study excluded 05:00–07:00 from behavioral analyses because of disturbances. This edition plays synthetic pitch traces instead of dolphin recordings. None of these three examples were used for training. The separate pitch model uses measurements from 148 other WAVs in <a href="https://github.com/DoggoOP/DolphinPhonemes/tree/073149aa9ef8aabbc2d1346e5ef7c5c22b9f64bd/data/Whistle_Signals">mirror revision 073149a</a>. Attribution follows the CC BY 4.0 source dataset. The mirror has no separate license we could verify. No mirror code or training audio is included. <a href="https://doi.org/10.1371/journal.pone.0336419">Recording methods</a>.</p>
 <p><b>Humpback whale.</b> US National Park Service, <a href="https://www.nps.gov/glba/learn/nature/soundclips.htm">Glacier Bay National Park and Preserve</a>, Alaska. <a href="https://www.nps.gov/glba/learn/nature/upload/Humpback_whale_whup_24Oct00-131753.mp3">Contact Call (whup)</a>, 24 Oct 2000. Excerpts starting at 0.35, 16.13 and 21.43 seconds, high-pass filtered at 40 Hz, resampled to 16 kHz, normalized and faded. <a href="https://www.nps.gov/aboutus/disclaimer.htm">NPS reuse guidance</a>. No claim to original US Government works.</p>
 <p><b>Sperm whale.</b> Sharma et al. (2024), Dominica Sperm Whale Project. <a href="https://doi.org/10.5281/zenodo.10817697">Timing dataset</a> · <a href="https://github.com/pratyushasharma/sw-combinatoriality/blob/7228c8eed2cc27ddd23b74c51aeccec9d762389e/data/sperm-whale-dialogues.csv#L489-L492">Rows 489–492</a>. Synthetic pulses follow measured intervals from sw061b002 beginning at 14791.0362 s. No source audio used. The model uses features and selected timing measurements from sperm-whale-dialogues.csv, transformed and sampled under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit Pratyusha Sharma (2024) and the Dominica Sperm Whale Project.</p>
 <p>Scene illustrations were generated for Pelagic. They don’t depict the recorded individuals. The composer can change playback speed, repeat excerpts or make entirely synthetic sounds. Keep the credits with any adapted recordings you share.</p></details>
 <details><summary>Responsible listening and privacy</summary>
 <p>Listen quietly on headphones away from animals. Never point a speaker at wildlife or broadcast underwater. Noise can interfere with communication. Consumer microphones and speakers cannot faithfully capture or reproduce many underwater signals. A research playback requires specialist equipment, oversight and appropriate permissions.</p>
 <p>Try the exchange with another person. Alternate a signal with a quiet comparison period. Write down a prediction first, use equal listening windows and include silent trials. Timing alone cannot prove a response.</p>
-<p>The microphone turns on when you request recording. In cue mode it opens before the cue and recording starts afterward. Capture is limited to 30 seconds. The notebook stores audio and notes in this browser when you save. Browser data can be cleared or isolated by file location. Export to keep a copy. Sharing a link puts your text in the URL, which can appear in browser history and server logs. Audio and notes are excluded. External references open separately.</p>
+<p>Recording uses your microphone for up to 30 seconds. “Play, then record” opens the microphone before the cue and starts recording afterward. The notebook saves audio and observations in this browser. Export to keep a copy.</p>
+<p>Anyone with a shared link can read the dolphin note. The URL may appear in browser history and server logs. Links exclude audio and notebook observations. Opening a link never starts playback.</p>
 <a href="https://www.fisheries.noaa.gov/national/science-data/ocean-noise">NOAA Fisheries · Ocean noise</a></details>
 </div>
 </section>
-<footer><a class="brand" href="#exchange"><svg><use href="#logo"/></svg>Pelagic</a><span>Listen quietly. Keep playback away from animals.</span><a href="#exchange">Back to top</a></footer>
+<footer><a class="brand" href="#exchange"><svg><use href="#logo"/></svg>Pelagic</a><span>Never broadcast to wildlife or play sounds underwater.</span><a href="#exchange">Back to top</a></footer>
 </div></main>
 <dialog id="modal" aria-labelledby="dialogTitle"><div class="between"><h3 id="dialogTitle"></h3><button class="round" id="close" aria-label="Close"><svg><use href="#x"/></svg></button></div><div id="body"></div></dialog>
 <input id="pick" type="file" accept="audio/*,.wav,.m4a,.flac,.mp3,.ogg,.webm" hidden>
@@ -514,11 +558,10 @@ function example(k){
 }
 function studyFor(sp){
  const data={
- d:{ids:['d0','d1'],at:[0,8.24],title:"Two whistles, 2.06 seconds apart",meta:"Riccione · Managed setting",text:"Listen for two bends in each whistle. Both come from one recording at Oltremare. They could come from the same dolphin. The caller identities and the reason for the repetition are unknown.",timing:"¼ speed throughout. The 2.06 s between clip starts stretches to 8.24 s. Silence fills the missing audio.",link:"https://doi.org/10.17882/109081",cite:"Di Nardo et al. · SEANOE"},
- w:{ids:['w1','w2'],at:[0,5.3],title:"A whup, then another",meta:"Glacier Bay · Wild",text:"Listen to the short upward sound at the end of each call. These are two excerpts from one hydrophone recording made in 2000. There is no identified caller or playback event here.",timing:"Original speed. Clips begin 5.30 s apart. The gap is replaced with silence. These are separate from the Twain study.",link:"https://www.nps.gov/glba/learn/nature/soundclips.htm",cite:"US National Park Service · Alaska"},
+ d:{ids:['d0','d1'],at:[0,8.24],title:"Two whistles, 8.24 s apart in playback",meta:'Riccione · '+(publicTones?'Synthetic traces':'Recording')+' · ¼ speed',text:"Listen for two bends in each whistle. Both come from one recording at Oltremare. They could come from the same dolphin. The caller identities and the reason for the repetition are unknown.",timing:"¼ speed throughout. The 2.06 s between clip starts stretches to 8.24 s. Silence fills the missing audio.",link:"https://doi.org/10.17882/109081",cite:"Di Nardo et al. · SEANOE"},
+ w:{ids:['w1','w2'],at:[0,5.3],title:"Two whups, 5.30 s apart",meta:"Glacier Bay · Recording",text:"Listen to the short upward sound at the end of each call. These are two excerpts from one hydrophone recording made in 2000. There is no identified caller or playback event here.",timing:"Original speed. Clips begin 5.30 s apart. The gap is replaced with silence. These are separate from the Twain study.",link:"https://www.nps.gov/glba/learn/nature/soundclips.htm",cite:"US National Park Service · Alaska"},
  s:{ids:['s0','s1','s2','s3'],at:codas.map(c=>c[0]),title:"Two caller codes, four turns",meta:"Dominica · Synthetic clicks",text:"The first code marks six clicks and the second marks four. Listen for the change in the next pair. These are measured coda timings. We use a different artificial pitch for each local code to help you follow along.",timing:"Original timing with synthetic pulses. Pitch is invented. The click counts and spacing do not reveal a sentence.",link:"https://doi.org/10.1038/s41467-024-47221-8",cite:"Sharma et al. · Nature Communications"}
  }[sp];
- if(publicTones&&sp==='d')data.text+=' You hear synthetic pitch traces in this edition.';
  return {...data,clips:data.ids.map(example)};
 }
 function rmsOnset(x){
@@ -830,11 +873,11 @@ function editWords(){
 async function copyLink(){
  const {url,local}=shareURL(location.href,$('words').value);
  $('shareUrl').value=url;show('shareBox');
- let status='Link copied. Paste it into a post.';
+ let status='Link copied. Nothing was posted.';
  try{await navigator.clipboard.writeText(url)}catch{
   $('shareUrl').focus();$('shareUrl').select();status='Select and copy the link above.';
  }
- text('copyState',status+(local?' Preview URL only. It will work after deployment at this address.':'')+' Your text is visible to anyone with this link.');
+ text('copyState',status+(local?' This link opens the public Pelagic site.':''));
 }
 function showChoices(){
  const host=$('choices');host.replaceChildren();
@@ -1023,8 +1066,18 @@ function playA(el){
  if(playing?.btn!==el)stamp=new Date().toISOString();
  play(A.data,el,$('waveA'));
 }
+function secondHeading(){
+ show('compareTitle',!!B);show('yourTurn',!B);
+ text('secondStep',B?.generated?'02 · No verified translation':'02 · Exchange');
+ let help=noSound?'Silence is an observation.':'Record your own sound or add an example.';
+ if(B?.trackedSeconds!=null)help='Full clip · about '+B.trackedSeconds.toFixed(2)+' s of tracked low tones. Weak sections stay quiet.';
+ else if(B?.support)help='Synthetic clicks follow a sampled rhythm and pause.';
+ else if(B?.generated)help=B.sp==='d'?'Only the clearest whistle segment is used.':'The synthetic clicks copy the original spacing.';
+ else if(B)help='Timing alone can’t confirm a reply.';
+ text('replyHelp',help);
+}
 function clearB(){
- B=null;noSound=false;show('answerBox',false);text('replyHelp','Record your own answer or add a comparison. A later sound could be unrelated.');$('waveB').pcm=null;
+ B=null;noSound=false;show('answerBox',false);secondHeading();$('waveB').pcm=null;
 }
 function resetSettings(){
  $('rate').value=100;$('reps').value=1;show('tune',false);$('adjust').setAttribute('aria-expanded','false')
@@ -1038,15 +1091,24 @@ function refreshSignal(){
  $('tap').disabled=!engine;
  show('trace',species!=='s');show('again',!!B?.generated);
  if(raw?.id==='quiet'){$('generate').disabled=true;$('copyControl').disabled=true}
- const action={d:['Make a new ending','Copy pitch','The first half follows your whistle. The experimental model samples the rest.'],s:['Generate next coda','Copy rhythm','Rust samples click intervals and a pause from sperm-whale exchanges. Pulses are synthetic.'],w:['Vary the whup','Copy pitch','Keeps the full clip timing and varies the low tones. No humpback model was trained.']}[species];
- text('generate',action[0]);text('copyControl',action[1]);text('approach',raw?.id==='quiet'?'Quiet comparison. Listen, then record what you heard.':action[2]);
+ const action={
+  d:['Make a new ending','Copy pitch','Keep the opening pitch and try a synthetic ending.'],
+  s:['Generate next coda','Copy rhythm','Try a rhythm and pause sampled from sperm whale codas.'],
+  w:['Vary the whup','Copy pitch','Hand-set pitch changes keep the full clip length. No trained humpback model.']
+ }[species];
+ text('generate',action[0]);text('copyControl',action[1]);text('approach',raw?.id==='quiet'?'Compare silence with a sound.':action[2]);
  
  show('clear',!!$('words').value);
  if(B)renderB();if(!A)return;
  text('durA',seconds(A.data).toFixed(2)+' s');draw($('waveA'),A.data);
- text('signalName',info[A.sp].name+' · '+A.name+' · '+A.source);
+ text('signalName',soundLabel(A));
  text('label',A.claim||(A.adjusted?'Experimental edit':'Meaning unknown'));
  text('why',(A.reason||A.detail)+(A.adjusted?' You changed the playback. The original listening version is '+raw.source.toLowerCase()+'.':''));
+}
+function soundLabel(clip){
+ const origin=clip.adjusted?raw.source:clip.source;
+ const local=['Local file','Microphone'].includes(origin);
+ return (local?'':info[clip.sp].name+' · ')+clip.name+' · '+origin+(clip.adjusted?' · '+clip.source:'');
 }
 function changed(){
  stop();stamp=null;loadId++;if(B?.generated)clearB();
@@ -1060,7 +1122,7 @@ function switchMode(m,clip=null){
  else{
   const mic=m==='record';
   $('startA').innerHTML=icon(mic?'mic':'upload')+(mic?'Start recording':'Choose audio');
-  text('captureText',clip?'First sound selected':mic?'Record a first sound using your microphone.':'Choose a recording to start the exchange.');
+  text('captureText',clip?'First sound selected':mic?'Use your microphone.':'Choose a short recording.');
  }
  raw=clip;showChoices();refreshSignal();
 }
@@ -1070,7 +1132,7 @@ function updateSpecies(s){
   if(species!==s){clearB();for(const f of formFields)$(f).value=''}
   species=s;taps=[];text('tapStatus','3–10 taps within 2.5 seconds');
   document.body.classList.toggle('whale',s==='w');document.body.classList.toggle('sperm',s==='s');press('species',s);
-  const d=info[s];text('hearTitle',s==='s'?'Hear synthetic clicks':s==='d'&&publicTones?'Hear a pitch trace':'Hear a real '+d.sound);
+  const d=info[s];text('hearTitle',s==='s'?'Hear synthetic clicks':s==='d'&&publicTones?'Hear a synthetic whistle':'Hear a recorded '+d.sound);
   text('hearMeta',d.place+' · '+d.speed);show('write',s==='d');
   draw($('mini'),example(s+'0').data);decorateRhythm();
   switchMode('archive');changeStudy(s);
@@ -1082,6 +1144,13 @@ function updateSpecies(s){
 many('[data-species]').forEach(b=>b.onclick=()=>{if(b.dataset.species!==species)updateSpecies(b.dataset.species)});
 many('[data-mode]').forEach(b=>b.onclick=()=>{if(mode!==b.dataset.mode)switchMode(b.dataset.mode)});
 $('words').oninput=editWords;$('words').value=queryNote(location.search);editWords();
+// Put an incoming note first without changing the selected audio, focus or playback.
+$('write').open=!!$('words').value;
+if($('write').open)$('choices').before($('write'));
+$('creditLink').onclick=()=>{$('credits').open=true};
+function revealCredits(){if(location.hash==='#credits')$('credits').open=true}
+window.addEventListener('hashchange',revealCredits);
+revealCredits();
 $('clear').onclick=()=>{$('words').value='';editWords();$('words').focus()};
 $('share').onclick=copyLink;
 $('tap').onclick=tapRhythm;
@@ -1111,14 +1180,14 @@ $('archiveA').onclick=archive;
 $('explain').onclick=()=>{
  const el=openModal('How this sound was chosen');
  el.append(node('p',A.name+' · '+A.source),node('p',A.reason||A.detail));
- el.append(node('p','Your written note never selects the sound. The next turn depends only on the audio, the selected experiment and the random draw.'));
+ el.append(node('p','Your note never changes the audio. Variations use the first sound and the selected method.'));
  el.append(node('p',A.credit),btn('Read the evidence',()=>{$('modal').close();jump('research')},'textlink'));
 };
 function renderB(){
  show('answerBox',!!B||noSound);show('again',!!B?.generated);plotB();
- text('replyHelp',B?.generated?'Synthetic comparison only. Listen to both turns, then continue with the second sound or record your own answer.':'Record your own answer or add a comparison. A later sound could be unrelated.');show('withAudio',!!B);
+ secondHeading();show('withAudio',!!B);
  if(!B){text('answerTitle','No sound heard · Observer report');return}
- text('answerTitle',info[B.sp].name+' · '+B.name+' · '+B.source);text('durB',seconds(B.data).toFixed(2)+' s');draw($('waveB'),B.data,0,'#ffce92');
+ text('answerTitle',soundLabel(B));text('durB',seconds(B.data).toFixed(2)+' s');draw($('waveB'),B.data,0,'#ffce92');
  const a=seconds(B.data),b=A?seconds(A.data):0;
  let line=B.detail.replace(/\.+$/,'')+'. ';
  if(B.paired){const onset=rmsOnset(B.data);line+='Recording started after playback. '+(onset===null?'No clear onset detected.':'First sustained energy about '+onset.toFixed(2)+' s into this clip. Background sound can trigger it.')}
@@ -1259,6 +1328,7 @@ $('myturn').onclick=()=>{
   clearB();switchMode('archive',c);
   formFields.forEach(id=>$(id).value='');
   $('context').value='Listening exercise · '+info[sp].name+' · '+c.name;
+  $('observations').open=true;
   jump('composer');notice('First sound ready. Choose Record a response to take the next turn.',5500)
  };
  if(B||noSound||raw&&!raw.id||formFields.some(f=>$(f).value)){
@@ -1344,7 +1414,7 @@ for(const a of many('.references a')){a.target='_blank';a.rel='noreferrer noopen
 for(let i=0;i<36;i++){
  const p=document.createElement('b');p.style.left=(i*79%99)+'%';p.style.top=(i*47%100)+'%';p.style.animationDelay=-(i%14)+'s';p.style.animationDuration=(7+i%6)+'s';document.querySelector('.plankton').append(p)
 }
-updateSpecies('d');const modelReady=initModel();
+secondHeading();updateSpecies('d');const modelReady=initModel();
 
 function traceView(){
  stop();
